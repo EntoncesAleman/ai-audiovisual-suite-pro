@@ -1,3 +1,4 @@
+import { initSpeechReview } from './modules/speechReview.js';
 import { BACKEND_URL } from './config.js';
 import { state } from './state.js';
 import { getUrlDraft, setUrlDraft } from './utils/storage.js';
@@ -258,6 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initStreamUrlInput();
     initLocalSourcePreview();
     initPlayer();
+    initSpeechReview();
     initSpeechMapSync();
     renderInteractiveTranscript();
 });

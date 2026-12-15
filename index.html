@@ -71,6 +71,8 @@
                                 <span class="dropzone-hint">Arrastrá el archivo acá</span>
                             </label>
 
+                            <button type="button" class="btn-mini" id="recordVoice">Grabar con micrófono</button>
+                            <span id="recordNote" role="status"></span>
                             <div class="or-divider"><span>o</span></div>
 
                             <label>Stream URL</label>
@@ -85,7 +87,7 @@
                                 </select>
                             </details>
 
-                            <button class="btn-start-analysis" onclick="startAnalysis()">Analizar video</button>
+                            <button class="btn-start-analysis" onclick="startAnalysis()">Analizar audio o video</button>
 
                             <div id="loading">
                                 <div class="loading-stage" id="loadingStage">⏳ Procesando...</div>

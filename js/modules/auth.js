@@ -115,6 +115,7 @@ function injectAuthUI() {
                     <h2 class="icon-heading">👑 Panel de Control</h2>
                     <button class="btn-close-drawer" id="btnCloseAdminDrawer" title="Cerrar">✕</button>
                 </div>
+                <output id="serviceStatus" style="padding:12px 20px;font-size:12px;line-height:1.6"></output>
                 <div class="admin-drawer-tabs">
                     <button class="admin-tab-btn active" data-tab="pending" id="adminTabPending">Solicitudes Pendientes <span class="admin-tab-count" id="adminPendingCount">0</span></button>
                     <button class="admin-tab-btn" data-tab="users" id="adminTabUsers">Usuarios Activos</button>
@@ -292,6 +293,16 @@ export async function initAuthGuard() {
         if (res.status === 401) {
             clearApiKey();
             showLoginModal();
+            return;
+        }
+        if (res.status === 503 && token) {
+            showLoginModal();
+            const message = document.getElementById('authLoginError');
+            message.hidden = false;
+            message.textContent = 'Conexión temporalmente interrumpida. Vamos a reintentar en 15 segundos.';
+            setTimeout(() => {
+                if (!currentUser && getApiKey() === token && !document.getElementById('authLoginUsername').value) initAuthGuard();
+            }, 15000);
             return;
         }
         if (!res.ok) { showLoginModal(); return; }
@@ -511,6 +522,12 @@ async function refreshPendingCount() {
 // PANEL DE ADMINISTRACIÓN
 // ------------------------------------------------------------
 function openAdminDrawer() {
+    const status = document.getElementById("serviceStatus");
+    status.textContent = "Comprobando servicios…";
+    fetchWithTimeout(BACKEND_URL + "/admin/status", {headers: authHeaders()})
+        .then(response => { if (!response.ok) throw Error(); return response.json(); })
+        .then(data => { status.textContent = Object.entries(data).map(([key,value]) => key + " · " + value).join("   |   "); })
+        .catch(() => { status.textContent = "No se pudo consultar el estado del servidor."; });
     document.getElementById('adminDrawerOverlay').classList.add('active');
     loadPendingRequests();
     loadActiveUsers();
