@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager, suppress
 from gemini_models import generate_with_fallback, ModelsUnavailable
+import astra
 import sys
 import os
 if sys.stdout.encoding != "utf-8":
@@ -2173,13 +2174,15 @@ def _transcribe_with_groq_whisper(audio_path: str) -> str:
             timeout=120,
         )
     _raise_for_groq_status(response)
-    data = response.json()
+    return _whisper_timeline(response.json())
 
+
+def _whisper_timeline(data):
     segments = data.get("segments") or []
     if not segments:
         text = (data.get("text") or "").strip()
         if not text:
-            raise Exception("Groq Whisper no devolvió texto ni segmentos.")
+            raise Exception("Whisper no devolvió texto ni segmentos.")
         return f"TIMESTAMP: 00:00\nSPEAKER: Speaker 1\nDIALOGUE: {text}\n---"
 
     lines = []
@@ -2228,9 +2231,9 @@ def _call_groq_text(prompt: str) -> str:
 
 
 def _normalize_engine(value: str) -> str:
-    """Clampea el motor pedido a uno de los 3 válidos, "auto" si viene vacío o inválido."""
+    """Clampea el motor pedido a uno de los válidos, "auto" si viene vacío o inválido."""
     value = (value or "auto").strip().lower()
-    return value if value in ("auto", "gemini", "groq") else "auto"
+    return value if value in ("auto", "gemini", "groq", "openai") else "auto"
 
 
 _SILENCE_MAX_VOLUME_THRESHOLD_DB = -50.0
@@ -2304,6 +2307,8 @@ def _process_single_video_file(video_path: str, engine: str = "auto") -> str:
     # retoma con una heurística más estricta más adelante.
 
     try:
+        if engine == "openai":
+            return _collapse_repeated_runs(_whisper_timeline(astra.transcribe(audio_path)))
         if engine == "groq":
             if not GROQ_API_KEY:
                 raise Exception("Se pidió usar solo Groq pero GROQ_API_KEY no está configurada en el servidor.")
@@ -2424,8 +2429,11 @@ def process_video_smart(video_path: str, progress_callback=None, engine: str = "
 async def process_video_with_gemini(video_path: str, user: dict, cache_key: str = None, engine: str = "auto"):
     """Versión no-streaming (compatible con el endpoint clásico)."""
     # Chequeo de cache
+    if engine == "openai":
+        require_pro(user)
+    transcript_key = f"openai-{cache_key}" if engine == "openai" else cache_key
     if cache_key:
-        cached = cache_get(cache_key)
+        cached = cache_get(transcript_key)
         if cached:
             print(f"✓ Cache hit para {cache_key[:12]}...")
             cached["from_cache"] = True
@@ -2452,7 +2460,7 @@ async def process_video_with_gemini(video_path: str, user: dict, cache_key: str 
         result = {"title": "Metraje Completo Analizado", "raw_timeline": text, "from_cache": False, "cache_key": cache_key}
 
         if cache_key:
-            cache_set(cache_key, result)
+            cache_set(transcript_key, result)
 
         _record_usage(user.get("username"), duration_seconds)
         return result
@@ -2477,8 +2485,11 @@ async def process_video_streaming(video_path: str, user: dict, cache_key: str = 
         return f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
     # 1. Cache check (sin pasar por el semáforo: no hace trabajo pesado)
+    if engine == "openai":
+        require_pro(user)
+    transcript_key = f"openai-{cache_key}" if engine == "openai" else cache_key
     if cache_key:
-        cached = cache_get(cache_key)
+        cached = cache_get(transcript_key)
         if cached:
             yield event("cache_hit", "Resultado encontrado en cache. Cargando...")
             cached["from_cache"] = True
@@ -2596,7 +2607,7 @@ async def process_video_streaming(video_path: str, user: dict, cache_key: str = 
         }
 
         if cache_key:
-            cache_set(cache_key, result)
+            cache_set(transcript_key, result)
 
         _record_usage(user.get("username"), duration_seconds)
         yield event("done", "Análisis completo", {"result": result})
@@ -2614,8 +2625,11 @@ async def process_video_streaming(video_path: str, user: dict, cache_key: str = 
 
 @app.post("/analyze-url")
 async def analyze_url(input_data: UrlInput, user: dict = Depends(get_current_user)):
+    use_openai = _normalize_engine(input_data.engine) == "openai"
+    if use_openai:
+        require_pro(user)
     cache_key = _scoped_cache_key(url_hash(input_data.url), user)
-    cached = cache_get(cache_key)
+    cached = cache_get(f"openai-{cache_key}" if use_openai else cache_key)
     if cached:
         cached["from_cache"] = True
         return cached
@@ -2648,12 +2662,15 @@ async def analyze_video(file: UploadFile = File(...), engine: str = Form("auto")
 @app.post("/analyze-url-stream")
 async def analyze_url_stream(input_data: UrlInput, user: dict = Depends(get_current_user)):
     """Versión streaming: el frontend recibe eventos de progreso en tiempo real."""
+    use_openai = _normalize_engine(input_data.engine) == "openai"
+    if use_openai:
+        require_pro(user)
     cache_key = _scoped_cache_key(url_hash(input_data.url), user)
     engine = _normalize_engine(input_data.engine)
 
     async def generator():
         # Cache hit inmediato
-        cached = cache_get(cache_key)
+        cached = cache_get(f"openai-{cache_key}" if use_openai else cache_key)
         if cached:
             cached["from_cache"] = True
             yield f"data: {json.dumps({'stage': 'cache_hit', 'message': 'Resultado en cache', 'result': cached}, ensure_ascii=False)}\n\n"
@@ -2694,6 +2711,8 @@ async def analyze_url_stream(input_data: UrlInput, user: dict = Depends(get_curr
 @app.post("/analyze-video-stream")
 async def analyze_video_stream(file: UploadFile = File(...), engine: str = Form("auto"), user: dict = Depends(get_current_user)):
     """Versión streaming para archivos locales."""
+    if _normalize_engine(engine) == "openai":
+        require_pro(user)
     media = await upload_media(studio_store, user, file, inspect=inspect_media_file)
     video_path, _ = await asyncio.to_thread(studio_store.media_path, account(user), media["id"])
     cache_key = media["id"]
@@ -2799,6 +2818,21 @@ class AssistantChatMessage(BaseModel):
 class AssistantChatInput(BaseModel):
     transcript: str
     messages: list[AssistantChatMessage]
+
+
+@app.get("/astra/status")
+def astra_status(user: dict = Depends(require_pro)):
+    return {"configured": bool(os.getenv("OPENAI_API_KEY", "").strip())}
+
+
+@app.post("/astra/chat")
+async def astra_chat(project: astra.Project, user: dict = Depends(require_pro)):
+    _rate_limit("astra:" + user["username"], 8, 60)
+    await _acquire_user_job_slot(user)
+    try:
+        return await asyncio.to_thread(astra.consult, project)
+    finally:
+        _release_user_job_slot(user)
 
 
 @app.post("/assistant-chat")
@@ -4967,11 +5001,13 @@ def debug_ytdlp_info():
 # Online studio handlers share the verified export implementations above.
 class AnalyzeAssetInput(BaseModel):
     asset_id: str = Field(min_length=32, max_length=64, pattern=r"^[a-f0-9]+$")
-    engine: Literal["auto", "gemini", "groq"] = "auto"
+    engine: Literal["auto", "gemini", "groq", "openai"] = "auto"
 
 
 async def _analyze_asset_job(payload, user):
     request = AnalyzeAssetInput(**payload)
+    if request.engine == "openai":
+        require_pro(user)
     path, media = await asyncio.to_thread(studio_store.media_path, account(user), request.asset_id)
     if media["suffix"] in {".png", ".jpg", ".jpeg", ".webp", ".zip"}:
         raise HTTPException(400, "Seleccioná un archivo de audio o video.")

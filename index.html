@@ -83,6 +83,7 @@
                                 <select id="transcriptEngine">
                                     <option value="auto" selected>Auto (Gemini + Groq de respaldo)</option>
                                     <option value="gemini">Only Gemini (diarización real)</option>
+                                    <option value="openai">OpenAI Whisper · PRO</option>
                                     <option value="groq">Only Groq (rápido, sin diarización real)</option>
                                 </select>
                             </details>
@@ -106,7 +107,7 @@
                                  setPromptTopMode en prompts.js. -->
                             <div class="prompt-top-toggle">
                                 <button type="button" class="format-bar-btn prompt-top-toggle-btn active" data-topmode="prompt" onclick="setPromptTopMode('prompt')">📋 Prompt</button>
-                                <button type="button" class="format-bar-btn prompt-top-toggle-btn" data-topmode="assistant" onclick="setPromptTopMode('assistant')">💬 Assistant</button>
+                                <button type="button" class="format-bar-btn prompt-top-toggle-btn" data-topmode="assistant" onclick="setPromptTopMode('assistant')">Astra Studio</button>
                             </div>
 
                             <label>Prompt Libre / Instrucción Personalizada</label>
@@ -144,8 +145,15 @@
                                      de escribir el pedido final de abajo. -->
                                 <div class="assistant-chat">
                                     <div class="assistant-chat-header">
-                                        <span>💬 Charlá con la IA</span>
+                                        <span>✦ Astra Studio</span>
                                         <button type="button" class="btn-mini" onclick="clearAssistantChat()" title="Vaciar la conversación">Vaciar</button>
+                                    </div>
+                                    <div class="astra-tools">
+                                        <label>Motor<select id="astraEngine"><option value="openai">OpenAI · PRO</option><option value="legacy">Asistente anterior</option></select></label>
+                                        <label>Modo<select id="astraMode"><option value="ask">Asistente</option><option value="edit">Editor</option><option value="auto">Automático · una vez</option></select></label>
+                                        <label class="astra-frame"><input type="checkbox" id="astraFrame"> Adjuntar el fotograma actual a OpenAI</label>
+                                        <small id="astraInfo" role="status"></small>
+                                        <div id="astraIdeas"><button type="button" class="btn-mini">Resumí los temas con tiempos</button> <button type="button" class="btn-mini">Proponé 3 cortes fuertes</button></div>
                                     </div>
                                     <div class="assistant-chat-messages" id="assistantChatMessages">
                                         <div class="assistant-chat-empty">Preguntale algo sobre el material (ej: "¿de qué temas habla?", "dame 3 ideas de clips fuertes")...</div>

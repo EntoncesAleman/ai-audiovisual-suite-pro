@@ -18,6 +18,7 @@ export function getSelectedEngine() {
 }
 
 const ENGINE_META = {
+    openai: { label: "OpenAI Whisper", diarization: "Sin separación de voces" },
     auto:   { label: "Auto (Gemini + Groq)", diarization: "Real (Gemini)" },
     gemini: { label: "Only Gemini",          diarization: "Real (Gemini)" },
     groq:   { label: "Only Groq",            diarization: "Estimada (sin diarización real)" },

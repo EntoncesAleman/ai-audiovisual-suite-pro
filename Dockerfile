@@ -27,6 +27,7 @@ COPY requirements.txt constraints.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY main.py .
+COPY astra.py .
 COPY premiere_export.py .
 COPY capcut_export.py .
 COPY studio_store.py .
