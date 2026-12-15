@@ -126,6 +126,7 @@ function transcriptLine(s) {
                 ${escapeHtml(speaker)} <span class="transcript-line-time">${escapeHtml(s.timestamp)}</span>
             </span>
             <span class="transcript-line-text">${escapeHtml(s.text)}</span>
+            <button type="button" class="review-line" title="Escuchar y revisar esta frase">Revisar</button>
         </div>
     `;
 }

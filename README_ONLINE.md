@@ -121,3 +121,14 @@ Invitados y cuentas FREE conservan el dashboard anterior y el panel opcional de 
 Las vistas sin registro y de cuenta FREE muestran únicamente controles de herramientas disponibles. Se ocultan las herramientas de producción PRO y sus pestañas; tampoco se ofrecen botones bloqueados de voz, imágenes, campañas, CapCut o Premiere. Los subtítulos incrustados, ya disponibles en FREE, aparecen como una tarjeta propia.
 
 El panel mezclado de opciones se divide en duración de clips y creación manual con inicio/fin. Los campos técnicos para recuperar fuente y pegar respuestas de IA quedan en PRO; el exportador usa automáticamente el enlace o archivo del panel Fuente de video cuando no hay una fuente específica. Al final de la vista FREE aparecen ocho tarjetas ilustradas que explican las funciones del plan PRO, con sus límites actuales de proveedor. Solicitar PRO abre un formulario de contacto que envía una solicitud al panel del administrador; no activa ni cobra un plan automáticamente.
+
+## Astra Studio
+
+En Render, configurá `OPENAI_API_KEY` como secreto del servidor. El modelo de conversación predeterminado es `gpt-4.1-mini`. Podés cambiarlo con `OPENAI_MODEL` por otro modelo de Responses compatible con imágenes y salidas estructuradas. Mantené las variables de Supabase y Gemini que requiere el arranque de la Suite. El uso de la API de OpenAI se factura por separado.
+
+1. Con una cuenta PRO o de administración, abrí Importar. Elegí OpenAI Whisper para enviar solo el audio extraído a `whisper-1`. Esta opción no distingue voces. Auto conserva los motores existentes.
+2. En Astra Studio elegí OpenAI. Asistente responde, Editor ofrece cortes para aprobar o descartar y Automático pide confirmación para agregar cortes una sola vez. Deshacer revierte la edición. No se publica ni se exporta automáticamente.
+3. Cada consulta comparte con OpenAI la transcripción (hasta 160 000 caracteres), un resumen del montaje (hasta 5000 caracteres) y hasta 10 mensajes de Astra del proyecto. La casilla del fotograma envía una imagen JPEG del reproductor solo en ese pedido. El chat se guarda con el proyecto. La solicitud usa `store: false`.
+4. La revisión audiovisual por frase con Gemini es una función separada. Astra no recibe video continuo ni reconstruye palabras por lectura labial.
+
+Después de desplegar, verificá /health y /ready. Probá una consulta breve y un corte sobre material autorizado. El aviso de configuración solo comprueba la presencia de la clave.

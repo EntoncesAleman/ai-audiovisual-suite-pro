@@ -145,3 +145,13 @@
     animation: promptFlash 0.8s ease-out;
     border-color: var(--accent-green);
 }
+
+.astra-tools { display:flex; flex-wrap:wrap; gap:10px; padding:12px; background:#f7f5fa; color:#40384a; }
+.astra-tools label { flex:1; min-width:120px; font-size:12px; font-weight:600; }
+.astra-tools select { display:block; width:100%; font-size:13px; margin:4px 0 0; padding:7px; border:1px solid #ddd6e7; border-radius:8px; background:white; color:#32263c; }
+.astra-tools small { flex-basis:100%; line-height:1.5; font-size:12px; }
+#astraIdeas { display:flex; flex-wrap:wrap; gap:6px; }
+.assistant-chat-msg details { white-space:normal; padding-top:10px; }
+.assistant-chat-msg summary { cursor:pointer; font-weight:600; }
+.assistant-chat-msg details p { margin:8px 0; }
+.astra-tools .astra-frame { flex-basis:100%; } .astra-frame input { width:auto; vertical-align:middle; }

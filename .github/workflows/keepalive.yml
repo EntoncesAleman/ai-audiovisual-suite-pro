@@ -10,4 +10,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ping Render service
-        run: curl -sS -o /dev/null -w "status: %{http_code}, time: %{time_total}s\n" --max-time 30 https://audiovisual-suite-pro.onrender.com/
+        run: curl --fail --silent --show-error --retry 2 --max-time 90 https://audiovisual-suite-pro.onrender.com/ready

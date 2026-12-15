@@ -97,7 +97,7 @@ export function initOnlineStudio() {
         <nav class="studio-tabs" aria-label="Herramientas del estudio">
           <button class="studio-nav-btn workspace-preview-link" data-workspace-action="fullscreen">${toolIcon('preview')}<span>Vista previa</span></button>
           ${[['source','Importar'],['preview','Clips'],['editor','Montaje'],['transcript','Transcripción'],['subtitles','Subtítulos']].map(([id,label]) => `<button class="studio-nav-btn" data-tab="${id}" aria-selected="false">${toolIcon(id)}<span>${label}</span></button>`).join('')}
-          <button class="studio-nav-btn workspace-assistant-link" data-workspace-action="assistant">${toolIcon('campaign')}<span>Asistente</span></button>
+          <button class="studio-nav-btn workspace-assistant-link" data-workspace-action="assistant">${toolIcon('campaign')}<span>Astra Studio</span></button>
           <div class="workspace-nav-divider"></div>
           <button class="studio-nav-btn" data-tab="render" aria-selected="false">${toolIcon('source')}<span>Exportar</span></button>
           <details id="studioMoreTools" class="studio-more-tools"><summary>Más herramientas</summary><div class="studio-sidebar-group">

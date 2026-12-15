@@ -168,3 +168,19 @@ body.studio-active { background:#f4f3f3; }
 @media(max-width:800px) { .studio-active .app-header { flex-wrap:wrap; } }
 .studio-pro #studioPinnedActivity { display:block; margin-top:20px; }
 .studio-overlay:not(.studio-pro) .workspace-preview-link,.studio-overlay:not(.studio-pro) .workspace-assistant-link,.studio-overlay:not(.studio-pro) .workspace-nav-divider { display:none; }
+
+.review-line, .speech-review button {
+    border:1px solid #e2dce6; border-radius:8px; background:#fff; color:#463752;
+    cursor:pointer; font:inherit; font-size:12px; padding:6px 10px;
+}
+.studio-pro .review-line { grid-column:3; justify-self:start; margin:4px 0; }
+.review-line:hover, .speech-review button:hover { background:#f5effa; }
+.speech-review { margin:auto; width:min(92vw,540px); padding:20px; border:none; border-radius:16px; color:#28232d; }
+.speech-review::backdrop { background:#16122299; }
+.speech-review video { display:block; width:100%; max-height:38vh; background:#15131a; border-radius:8px; }
+.speech-review p { margin:12px 0; font-size:14px; line-height:1.5; white-space:pre-wrap; }
+.speech-review small { display:block; margin:12px 0; color:#594e60; }
+.speech-review .review-buttons { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.speech-review button.send { background:#503574; color:white; }
+.speech-review button:disabled { opacity:.55; cursor:wait; }
+#recordNote { display:block; font-size:12px; margin:6px 0; }
